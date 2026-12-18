@@ -1,0 +1,6 @@
+.env
+venv/
+static/venv/
+__pycache__/
+*.pyc
+resume_history.db

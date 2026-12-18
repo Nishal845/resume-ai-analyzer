@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerLens | AI Resume Analyzer</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-icon">✦</span> CareerLens</a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav-item active" href="/">▦ <span>Resume Analyzer</span></a>
+    <button class="nav-item" id="historyBtn">◷ <span>Recent Analyses</span></button>
+    <div class="side-bottom">
+      <div class="local-card"><i></i><div><b>Groq AI Engine</b><small id="modelLabel">Configured language model</small></div></div>
+      <p>INTERMEDIATE COLLEGE PROJECT<br><span>Python · Flask · LLM · SQLite</span></p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="overline">CAREER INTELLIGENCE PLATFORM</div><h1>AI Resume Analyzer</h1></div>
+      <div class="top-pill"><i></i> SYSTEM READY</div>
+    </header>
+
+    <section class="intro">
+      <div><div class="overline mint">SMARTER RESUME. STRONGER APPLICATION.</div><h2>Know your resume's<br><em>strengths and gaps.</em></h2>
+      <p>Analyze your resume with an AI language model, evaluate ATS-friendly elements, and compare your skills against a target job.</p></div>
+      <div class="intro-art"><div class="orbit orbit1"></div><div class="orbit orbit2"></div><div class="doc-icon">CV<span>✦</span></div></div>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel upload-panel">
+        <div class="panel-head"><div><span class="step">01 / INPUT</span><h3>Candidate profile</h3></div><span class="format">PDF · DOCX · TXT</span></div>
+        <form id="analyzeForm">
+          <label class="field-label" for="role">TARGET JOB ROLE <small>OPTIONAL</small></label>
+          <input id="role" name="role" placeholder="e.g. Python Developer, Data Analyst">
+          <label class="field-label">RESUME DOCUMENT</label>
+          <label class="dropzone" id="dropzone" for="resume">
+            <input id="resume" name="resume" type="file" accept=".pdf,.docx,.txt" required>
+            <span class="upload-symbol">↑</span><b id="fileName">Upload your resume</b>
+            <small id="fileInfo">Drag and drop or <u>browse files</u> · Max 5 MB</small>
+          </label>
+          <label class="field-label" for="jd">JOB DESCRIPTION <small>OPTIONAL · FOR MATCH ANALYSIS</small></label>
+          <textarea id="jd" name="job_description" rows="5" placeholder="Paste the target job description to identify matched and missing keywords..."></textarea>
+          <button class="primary-btn" id="analyzeBtn" type="submit"><span>Run AI Analysis</span><b>↗</b></button>
+          <div class="privacy">🔒 Resume text is sent to Groq for AI analysis. The uploaded file is not stored; analysis history stores scores and feedback.</div>
+        </form>
+      </div>
+
+      <div class="panel process-panel">
+        <span class="step">02 / ANALYSIS ENGINE</span><h3>What we evaluate</h3>
+        <div class="process-item"><span class="process-icon">◉</span><div><b>ATS Readiness</b><small>Resume sections, readability and measurable impact.</small></div></div>
+        <div class="process-item"><span class="process-icon">⌕</span><div><b>Keyword Intelligence</b><small>Compare resume terms with the job description.</small></div></div>
+        <div class="process-item"><span class="process-icon">✧</span><div><b>LLM Career Review</b><small>Strengths, gaps and improvement recommendations.</small></div></div>
+        <div class="process-item"><span class="process-icon">▤</span><div><b>Analysis History</b><small>Review your latest analysis records.</small></div></div>
+        <div class="engine-note"><i></i><span>GROQ AI ACTIVE<br><b>Model selected in .env</b></span></div>
+      </div>
+    </section>
+
+    <div id="errorBox" class="error" hidden></div>
+
+    <section id="results" hidden>
+      <div class="results-heading"><div><span class="step">03 / INSIGHTS</span><h2>Analysis results</h2><p id="fileLabel"></p></div><button id="downloadBtn" class="secondary-btn">↓ Export report</button></div>
+      <div class="metrics">
+        <div class="metric score-metric"><div class="metric-label">ESTIMATED ATS SCORE</div><div class="score-line"><div id="scoreRing" class="score-ring"><span id="atsScore">--</span></div><div><b id="scoreLabel">Awaiting analysis</b><small>Rule-based educational estimate</small></div></div></div>
+        <div class="metric"><div class="metric-label">JOB MATCH SCORE</div><div class="big-number" id="matchScore">--</div><small id="matchCaption">Add a job description to compare</small></div>
+        <div class="metric"><div class="metric-label">SKILLS DETECTED</div><div class="big-number" id="skillCount">0</div><small>From the built-in skill library</small></div>
+        <div class="metric"><div class="metric-label">RESUME WORD COUNT</div><div class="big-number" id="wordCount">0</div><small>Extracted document words</small></div>
+      </div>
+      <div class="detail-grid">
+        <div class="panel detail-panel"><div class="panel-head"><h3>ATS score breakdown</h3><span class="step">RULE-BASED</span></div><div id="breakdown" class="breakdown"></div></div>
+        <div class="panel detail-panel"><div class="panel-head"><h3>Resume sections</h3><span class="step">DETECTION</span></div><div id="sections" class="section-list"></div></div>
+      </div>
+      <div class="detail-grid">
+        <div class="panel detail-panel"><h3>Detected skills</h3><div id="skills" class="chips"></div></div>
+        <div class="panel detail-panel"><h3>Keyword comparison</h3><div class="keyword-columns"><div><b class="good">MATCHED</b><div id="matched" class="chips"></div></div><div><b class="bad">MISSING</b><div id="missing" class="chips"></div></div></div></div>
+      </div>
+      <div class="panel ai-review"><div class="panel-head"><div><span class="step">LLM GENERATED FEEDBACK</span><h3>Career review & recommendations</h3></div><span class="ai-tag">✦ AI REVIEW</span></div><pre id="reviewText"></pre></div>
+    </section>
+
+    <section id="historyPanel" class="panel history-panel" hidden><div class="panel-head"><div><span class="step">SAVED LOCALLY</span><h3>Recent analyses</h3></div><button id="refreshHistory" class="secondary-btn">Refresh</button></div><div id="historyList"></div></section>
+    <footer>CAREERLENS <span>AI RESUME ANALYZER · COLLEGE PROJECT</span></footer>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body></html>
